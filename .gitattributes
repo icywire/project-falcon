@@ -1,0 +1,6 @@
+# Stored byte for byte (CRLF) so that GitHub's "Download ZIP" (git archive, no eol conversion),
+# git clone and checkout all give the same files. The .cat signature depends on the exact .inf bytes,
+# and cmd.exe needs CRLF in batch files.
+*.inf -text
+*.cmd -text
+*.cat binary
