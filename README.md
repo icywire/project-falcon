@@ -6,15 +6,14 @@
 
 <p align="center">
   <b>A tool for installing official AMD GPU drivers on Intel Macs running Windows.</b><br>
-  It supports Navi, Polaris and Vega cards, and aims to deliver drivers as close as possible to original AMD drivers.
+  It supports Navi, Polaris and Vega cards, and delivers drivers as close as possible to original AMD drivers.
 </p>
 
 <p align="center">
-  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?style=flat-square">
-  <img alt="Macs" src="https://img.shields.io/badge/Macs-Intel-555?style=flat-square">
-  <img alt="AMD driver" src="https://img.shields.io/badge/AMD%20driver-26.12.1-ED1C24?style=flat-square">
-  <img alt="License" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
-  <a href="https://discord.gg/JrUCrVhFqz"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white"></a>
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?style=for-the-badge">
+  <img alt="Macs" src="https://img.shields.io/badge/Macs-Intel-555?style=for-the-badge">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge">
+  <a href="https://discord.gg/JrUCrVhFqz"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-5865F2?style=for-the-badge&logo=discord&logoColor=white"></a>
 </p>
 
 ## About
