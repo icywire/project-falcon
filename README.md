@@ -1,5 +1,18 @@
 ![banner](https://github.com/icywire/project-falcon/blob/6919eb6aa78e0e8c7027f12dd9600b844e705038/images/banner.png?raw=true)
 
+<p align="center">
+  <b>Newer official AMD GPU drivers for Intel Macs running Windows.</b><br>
+  Navi, Polaris and Vega cards - patched for Macs, kept as close as possible to AMD's own drivers.
+</p>
+
+<p align="center">
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?style=flat-square">
+  <img alt="Macs" src="https://img.shields.io/badge/Macs-Intel-555?style=flat-square">
+  <img alt="AMD driver" src="https://img.shields.io/badge/AMD%20driver-26.12.1-ED1C24?style=flat-square">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
+  <a href="https://discord.gg/JrUCrVhFqz"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white"></a>
+</p>
+
 ## About
 
 This project lets you install newer AMD GPU drivers on Macs with Navi, Polaris or Vega cards. Falcon only patches the official AMD driver (device list and a few registry settings) - the goal is to provide drivers as close as possible to the original ones.
@@ -32,6 +45,12 @@ Older driver versions are no longer shipped in this branch - they are available 
 6. Script will show simple menu, where u need select an option that match your GPU
 7. Patiently wait, sometime script hangs, just hit Enter after minute or so
 8. To install AMD Software - run `C:\AMD\AMD-Software-Installer\Packages\Drivers\Display2\WT6A_INF\B...\ccc2_install.exe` (use `Display` if `Display2` doesn't work/exist)
+
+## Safety
+
+- The driver package is signed with the Project Falcon certificate (self-signed). The installer adds it to Windows' trusted certificates so that the patched driver can be installed.
+- The installer is a plain batch script and the driver changes are plain text (`.inf`) - you can read both before running them.
+- If something goes wrong, the previous Falcon version is available in the [`old_master`](https://github.com/icywire/project-falcon/tree/old_master) branch.
 
 ## Overclocking/undervolting mobile cards
 
@@ -67,3 +86,11 @@ How to unlock Wattman settings using RadeonID with old 22.40 kernel - https://ww
 ### Why "Falcon" ?
 This names comes from BIOS dump of Radeon Pro 5500M, and also exists in driver registry (`PP_EnableLoadFalconSmcFirmware` and `PP_Falcon_QuickTransition_Enable` keys).
 And it's cool, right? :sunglasses:
+
+## License
+
+The scripts and documentation in this repository are released under the [MIT License](LICENSE).
+
+Files derived from AMD software (patched `.inf`, `amdgcf.dat`, the 22.6.1 kernel) remain subject to the [AMD Software End User License Agreement](https://www.amd.com/en/legal/eula/amd-software-eula.html). Tools by other authors (MorePowerTool, restart64-gpu, xz) remain under their own licenses.
+
+Project Falcon is an independent project, not affiliated with or endorsed by AMD or Apple. It is provided as is, without any warranty - use it at your own risk.
