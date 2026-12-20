@@ -9,7 +9,7 @@ rem
 rem Works like drivers\install-auto.ps1, on the unpacked AMD package in C:\AMD\...\WT6A_INF (or [AmdDir]):
 rem   1. amdgcf.dat of the variant replaces the one in the base folder, the variant's .inf and .cat are copied next to it
 rem   2. the Falcon certificate is installed
-rem   3. the recovery task is created, 4. pnputil /add-driver
+rem   3. pnputil /add-driver, then a 60 s countdown: closing the window keeps the driver, otherwise it is removed + restart
 rem Needs the ORIGINAL 26.12.1 kernel in the base folder (checked). Afterwards the normal Falcon install-auto restores its own files.
 rem Set DRYRUN=1 to only print what would be done (no copy, no certificate, no pnputil).
 setlocal EnableExtensions
@@ -19,8 +19,6 @@ set "VARIANT=%~1"
 set "AMDDIR=%~2"
 if not defined AMDDIR set "AMDDIR=C:\AMD\AMD-Software-Installer\Packages\Drivers\Display2\WT6A_INF"
 
-set "TASKNAME=Falcon5600MTestRecovery"
-set "RDIR=C:\ProgramData\Falcon5600MTest"
 if "%VARIANT%"=="1" set "VARIANT=dcevm"
 if "%VARIANT%"=="2" set "VARIANT=dcevm_bsm"
 if not defined VARIANT call :menu
@@ -80,7 +78,7 @@ if errorlevel 1 (
     echo         Restore the official AMD driver files first.
     exit /b 1
 )
-echo [1/4] Replacing amdgcf.dat, .inf and .cat in %STAGE% ^(like install-auto.ps1^)...
+echo [1/3] Replacing amdgcf.dat, .inf and .cat in %STAGE% ^(like install-auto.ps1^)...
 call :run copy /y "%GCF%" "%BASE%\amdgcf.dat"
 if errorlevel 1 (echo [ERROR] could not copy amdgcf.dat & exit /b 1)
 call :run copy /y "%INF%" "%STAGE%\%InfName%.inf"
@@ -88,29 +86,46 @@ if errorlevel 1 (echo [ERROR] could not copy the .inf & exit /b 1)
 call :run copy /y "%CAT%" "%STAGE%\%InfName%.cat"
 if errorlevel 1 (echo [ERROR] could not copy the .cat & exit /b 1)
 
-echo [2/4] Installing the Falcon certificate...
+echo [2/3] Installing the Falcon certificate...
 call :run certutil -f -addstore Root "%HERE%Project Falcon.cer"
 if errorlevel 1 (echo [ERROR] certutil -addstore Root failed & exit /b 1)
 call :run certutil -f -addstore TrustedPublisher "%HERE%Project Falcon.cer"
 if errorlevel 1 (echo [ERROR] certutil -addstore TrustedPublisher failed & exit /b 1)
 
-echo [3/4] Arming automatic recovery ^(scheduled task, runs as SYSTEM^)...
-call :run schtasks /delete /tn %TASKNAME% /f
-if not defined DRYRUN if not exist "%RDIR%" mkdir "%RDIR%"
-call :run copy /y "%HERE%recovery-5600m-test.cmd" "%RDIR%\recovery.cmd"
-if errorlevel 1 (echo [ERROR] could not copy the recovery script & exit /b 1)
-call :run schtasks /create /tn %TASKNAME% /xml "%HERE%recovery-task.xml" /f
-if errorlevel 1 (echo [ERROR] could not create the recovery task - not installing the driver & exit /b 1)
-echo       THIS IS A TEST: 1 minute after this install ^(or 1 minute after every boot^) the test driver is
-echo       removed again and the PC restarts by itself - whether the picture works or not. Do not touch anything.
-echo       Log: %RDIR%\recovery.log
+echo [3/3] READ THIS BEFORE THE INSTALL:
+echo.
+echo       This is a TEST driver. After it is installed this window counts down 60 seconds.
+echo         - If you HAVE A PICTURE: CLOSE THIS WINDOW during the countdown. The removal is cancelled
+echo           and the test driver stays installed.
+echo         - If the screen is WHITE or black: do nothing. After 60 seconds the script removes the
+echo           test driver and restarts the PC by itself.
+echo       Do not restart the PC manually.
+echo.
+if not defined DRYRUN pause
 
 echo       Installing variant '%VARIANT%' ^(pnputil^)...
 call :run pnputil /add-driver "%STAGE%\%InfName%.inf" /install
-if %errorlevel% neq 0 if %errorlevel% neq 3010 echo [WARN] pnputil returned exit code %errorlevel% ^(see the output above^).
+set "PNP=%errorlevel%"
+if not "%PNP%"=="0" if not "%PNP%"=="3010" echo [WARN] pnputil returned exit code %PNP% ^(see the output above^).
 
-echo [4/4] Done. Restart the computer.
-echo       Report to the developer whether the picture appeared ^(and for how long^) before the PC restarted.
+echo.
+echo Installation finished ^(pnputil exit code %PNP%^). If you can see this: you have a picture - close this window now
+echo to keep the test driver. Otherwise it is removed in 60 seconds and the PC restarts.
+if defined DRYRUN (echo   ^(dry run: countdown skipped^)) else for /l %%i in (60,-10,10) do (echo   %%i seconds left... & ping -n 11 127.0.0.1 >nul)
+
+echo Removing the test driver...
+set "N=0"
+for /f "delims=" %%f in ('findstr /m /c:"HKR,,KMD_EnableDceVmSupport,%%REG_DWORD%%,1" "%SystemRoot%\INF\oem*.inf" 2^>nul') do (
+    findstr /m /c:";; falcon" "%SystemRoot%\INF\%%~nxf" >nul 2>&1
+    if not errorlevel 1 (
+        call :run pnputil /delete-driver "%%~nxf" /uninstall /force
+        set /a N+=1
+    )
+)
+echo Removed %N% test package^(s^).
+if "%N%"=="0" exit /b 0
+call :run shutdown /r /t 20 /c "5600M test driver removed - restarting"
+echo The PC restarts in 20 seconds ^(shutdown /a cancels it^).
 exit /b 0
 
 :menu
