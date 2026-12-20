@@ -94,11 +94,10 @@ echo.
 echo  Selected: %SERIES%
 echo.
 
-:: Detect the .inf shipped for this series
-set "INFBASE="
-for %%F in ("%SRC%\*.inf") do set "INFBASE=%%~nF"
+:: .inf/.cat base name of this series (from metadata.ini)
+set "INFBASE=%META_InfName%"
 if not defined INFBASE (
-    echo ERROR: No .inf file found in "%SRC%".
+    echo ERROR: metadata.ini has no InfName.
     goto :end
 )
 if not exist "%SRC%\%INFBASE%.cat" (
