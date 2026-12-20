@@ -2,27 +2,21 @@
 
 ## About
 
-The goal of this project is to fill the gap and provide AMD driver updates dedicated for Macs!
+This project lets you install newer AMD GPU drivers on Macs with Navi, Polaris or Vega cards. Falcon only patches the official AMD driver (device list and a few registry settings) - the goal is to provide drivers as close as possible to the original ones.
 
 Want to learn more and stay in touch? [<img src="images/discord.png" width="24" valign="middle"> Join our discord!](https://discord.gg/JrUCrVhFqz)
 
-## Current state
+## Drivers
 
-All Polaris/Vega/Navi AMD GPUs from Macbooks/iMacs/MacPro are supported. This includes:
-
-✅ Radeon Pro RDNA1 (5000 series) and RDNA2 (6000 series)  
-✅ Radeon Pro 5600M  
-✅ Radeon Pro Polaris (400/500 series) and Vega  
-
-## Driver versions
-
-❗Before installing the Falcon driver, you need to download the official AMD driver, because the installation script patches it.❗
+Latest supported drivers:
 
 | GPU | Official AMD driver |
 |---|---|
 | Radeon Pro RDNA1 (5000 series) and RDNA2 (6000 series) | [AMD 26.12.1](https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-12-1.html) |
-| Radeon Pro 5600M exclusively | [AMD 26.12.1](https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-12-1.html) |
+| Radeon Pro 5600M* | [AMD 26.12.1](https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-12-1.html) |
 | Radeon Pro Polaris (400/500 series) and Vega | [AMD 26.12.1 Polaris/Vega](https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-12-1-POLARIS-VEGA.html) |
+
+\* Radeon Pro 5600M uses the 22.6.1 kernel.
 
 Older driver versions are no longer shipped in this branch - they are available in the [`old_master`](https://github.com/icywire/project-falcon/tree/old_master) branch.
 
@@ -30,7 +24,7 @@ Older driver versions are no longer shipped in this branch - they are available 
 
 1. Download this repository - click green "Code" button from top of this GitHub page, then "Download ZIP", and unzip it
 2. Uninstall your existing GPU driver using DDU or RAPR (see [Tools](#tools) section below)
-3. Download the official AMD driver matching your GPU (see [Driver versions](#driver-versions) above)
+3. Download the official AMD driver matching your GPU (see [Drivers](#drivers) above)
 4. Run official AMD driver installer you got in step 3. **Installation will fail** — that is expected — just close its window
 5. In the extracted Falcon package, right-click `install-manually.cmd` and choose **Run as administrator**. **In case of any issues**, start it from a console:
    * click Option+R (or Win+R)
