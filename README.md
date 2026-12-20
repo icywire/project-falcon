@@ -10,9 +10,9 @@
 </p>
 
 <p align="center">
-  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-C8102E?style=for-the-badge&labelColor=2B2B2B">
-  <img alt="Macs" src="https://img.shields.io/badge/Macs-Intel-C8102E?style=for-the-badge&labelColor=2B2B2B">
-  <img alt="License" src="https://img.shields.io/badge/license-MIT-C8102E?style=for-the-badge&labelColor=2B2B2B">
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4?style=for-the-badge&labelColor=2B2B2B&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTEgMy41bDkuNS0xLjN2OS4ySDF6TTExLjYgMmwxMS40LTEuNnYxMUgxMS42ek0xIDEyLjZoOS41djkuMkwxIDIwLjV6TTExLjYgMTIuNkgyM3YxMWwtMTEuNC0xLjZ6Ii8%2BPC9zdmc%2B">
+  <img alt="Macs" src="https://img.shields.io/badge/Macs-Intel-0071C5?style=for-the-badge&labelColor=2B2B2B&logo=intel&logoColor=white">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-2EA44F?style=for-the-badge&labelColor=2B2B2B">
   <a href="https://discord.gg/JrUCrVhFqz"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-5865F2?style=for-the-badge&logo=discord&logoColor=white&labelColor=2B2B2B"></a>
 </p>
 
