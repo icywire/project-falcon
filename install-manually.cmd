@@ -76,15 +76,17 @@ if not exist "%SRC%\metadata.ini" (
 )
 for /f "usebackq eol=# tokens=1,* delims==" %%A in ("%SRC%\metadata.ini") do set "META_%%A=%%B"
 set "SERIES=%META_Title%"
-set "DST=C:\AMD\AMD-Software-Installer\Packages\Drivers\%META_DriverSubdir%\WT6A_INF"
 set "BASEFOLDER=%META_BaseFolder%"
+:: Depending on the downloaded AMD package the files are extracted to Display or Display2
+set "DST="
+for %%D in (Display Display2) do if not defined DST if exist "C:\AMD\AMD-Software-Installer\Packages\Drivers\%%D\WT6A_INF\%BASEFOLDER%" set "DST=C:\AMD\AMD-Software-Installer\Packages\Drivers\%%D\WT6A_INF"
 set "RELNOTES=%META_RelNotesUrl%"
 set "DATFILE=%META_AmdGcf%"
 set "KERNELFILE=%META_Kernel%"
 :: Driver version written to the registry after installation (only for packages with a replaced kernel)
 set "KERNELVER=%META_RegistryDriverVersion%"
 if not defined BASEFOLDER (
-    echo  ERROR: metadata.ini is incomplete ^(BaseFolder / DriverSubdir^).
+    echo  ERROR: metadata.ini is incomplete ^(BaseFolder^).
     goto :end
 )
 goto Install
@@ -114,7 +116,7 @@ if defined DATFILE if not exist "%SRC%\%DATFILE%" (
 )
 
 :: Verify base driver is present
-if not exist "%DST%\%BASEFOLDER%" (
+if not defined DST (
     echo ERROR: Base driver not found.
     echo.
     echo   AMD Radeon Software must be downloaded and extracted first.

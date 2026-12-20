@@ -258,7 +258,7 @@ function Read-Meta([string]$Path) {
     $m
 }
 
-function Write-Meta([string]$Dir, [string]$BaseFolder, [string]$DriverSubdir) {
+function Write-Meta([string]$Dir, [string]$BaseFolder) {
     $path = Join-Path $Dir 'metadata.ini'
     $old = Read-Meta $path
     $pick = { param($new, $key) if ($new) { $new } elseif ($old.Contains($key)) { $old[$key] } else { '' } }
@@ -275,7 +275,6 @@ function Write-Meta([string]$Dir, [string]$BaseFolder, [string]$DriverSubdir) {
         "AmdVersion=$ver"
         "InfName=$InfName"
         "BaseFolder=$BaseFolder"
-        "DriverSubdir=$DriverSubdir"
         "RelNotesUrl=$rel"
         "DownloadUrl=$dl"
         "AmdGcf=$(if ($Cfg.PatchAmdgcf) { 'amdgcf.dat' })"
@@ -507,11 +506,9 @@ try {
     if ($base.Count -ne 1) { Fail "expected exactly 1 base folder (B0xxxxx with amdkmdag.sys) in $AmdDir, found $($base.Count)" }
     $BaseName = $base[0].Name
     Info "Base folder : $BaseName"
-    # Display2 / Display: the folder the AMD installer extracted the package to (...\Drivers\<this>\WT6A_INF)
-    $DriverSubdir = Split-Path (Split-Path $AmdDir -Parent) -Leaf
 
     if ($MetaOnly) {
-        Write-Meta $OutDir $BaseName $DriverSubdir
+        Write-Meta $OutDir $BaseName
         return
     }
 
@@ -623,7 +620,7 @@ try {
     if ($kernelXz -and -not (Test-Path (Join-Path $OutDir $Cfg.Kernel))) { Copy-Item $kernelXz (Join-Path $OutDir $Cfg.Kernel) }
     $origCopy = Join-Path $OutDir "$InfName`_original.inf"
     if (-not (Test-Path $origCopy)) { Copy-Item $OriginalInf $origCopy }
-    Write-Meta $OutDir $BaseName $DriverSubdir
+    Write-Meta $OutDir $BaseName
     Ok "results in $OutDir"
     Get-ChildItem $OutDir -File | ForEach-Object { Write-Host ("       {0,-40} {1,12:N0}" -f $_.Name, $_.Length) }
 
