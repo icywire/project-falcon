@@ -21,7 +21,7 @@ if %errorlevel% neq 0 (
 ::   drivers\navi          .inf + .cat + patched amdgcf.dat
 ::   drivers\navi_5600m    .inf + .cat + amdkmdag_30.0.21030.1003.sys.xz (22.6.1 kernel)
 ::   drivers\polaris_vega  .inf + .cat
-:: The .inf/.cat base name is detected automatically (one .inf per folder).
+:: The .inf/.cat base name and all other per-series data come from drivers\<series>\metadata.ini.
 :: ---------------------------------------------------------------------------
 
 :Menu
@@ -32,7 +32,7 @@ set "RELNOTES="
 set "KERNELFILE="
 set "DATFILE="
 set "KERNELVER="
-:: Optional argument: navi, navi_5600m or polaris_vega (skips the menu; used by scripts\install-auto.ps1)
+:: Optional argument: navi, navi_5600m or polaris_vega (skips the menu)
 if /i "%~1"=="navi" goto Select_Navi
 if /i "%~1"=="navi_5600m" goto Select_Navi5600M
 if /i "%~1"=="polaris_vega" goto Select_PolarisVega
@@ -145,13 +145,9 @@ echo [3/3] Installing driver - this sometimes freezes, press Enter after a minut
 start /b /w pnputil /add-driver "%DST%\%INFBASE%.inf" /install
 echo       Done.
 
-if defined KERNELFILE (
-    if defined KERNELVER (
-        reg add "HKLM\SYSTEM\ControlSet001\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0000" /v DriverVersion /d "%KERNELVER%" /t REG_SZ /f >nul 2>&1
-        echo [+]   Set DriverVersion to %KERNELVER%
-    ) else (
-        echo [!]   KERNELVER is not set in install-manually.cmd - DriverVersion was NOT written to the registry.
-    )
+if defined KERNELVER (
+    reg add "HKLM\SYSTEM\ControlSet001\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0000" /v DriverVersion /d "%KERNELVER%" /t REG_SZ /f >nul 2>&1
+    echo [+]   Set DriverVersion to %KERNELVER%
 )
 goto :end
 
