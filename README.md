@@ -1,8 +1,12 @@
-![banner](https://github.com/icywire/project-falcon/blob/6919eb6aa78e0e8c7027f12dd9600b844e705038/images/banner.png?raw=true)
+<p align="center">
+  <img src="images/logo.png" width="140" alt="Project Falcon">
+</p>
+
+<h1 align="center">Project Falcon</h1>
 
 <p align="center">
-  <b>Newer official AMD GPU drivers for Intel Macs running Windows.</b><br>
-  Navi, Polaris and Vega cards - patched for Macs, kept as close as possible to AMD's own drivers.
+  <b>A tool for installing official AMD GPU drivers on Intel Macs running Windows.</b><br>
+  It supports Navi, Polaris and Vega cards, and aims to deliver drivers as close as possible to original AMD drivers.
 </p>
 
 <p align="center">
