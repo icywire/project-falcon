@@ -8,9 +8,7 @@ Want to learn more and stay in touch? [<img src="images/discord.png" width="24" 
 
 ## Drivers
 
-Latest supported drivers:
-
-| GPU | Official AMD driver |
+| GPU | Latest supported AMD driver |
 |---|---|
 | Radeon Pro RDNA1 (5000 series) and RDNA2 (6000 series) | [AMD 26.12.1](https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-12-1.html) |
 | Radeon Pro 5600M* | [AMD 26.12.1](https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-12-1.html) |
