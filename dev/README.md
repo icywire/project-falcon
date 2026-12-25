@@ -7,7 +7,7 @@ Everything here is for maintainers. Users only need the repository root (`instal
 | `build-driver.ps1` | Main tool: official AMD package -> patched `.inf` + `amdgcf.dat` + signed `.cat` in `drivers\<series>` |
 | `patch-amdgcf.ps1` | Add devices to `amdgcf.dat`, recompute/verify its checksum (called by `build-driver.ps1`) |
 | `decode-pci-key.ps1` | Decode / encode the obfuscated `BD...` device keys of the `.inf` |
-| `compress-xz.ps1` | Pack a file with `xz` (e.g. a kernel for the repo); uses `xz.exe` + `liblzma-5.dll` |
+| `compress-xz.ps1` | Pack a large file with `xz`; uses `xz.exe` + `liblzma-5.dll` |
 | `install-sdk-wdk.cmd` | Installs the Windows SDK + WDK with winget (`Inf2Cat.exe`, `signtool.exe`) |
 | `Project Falcon.pfx` | Signing certificate (password `falcon`); the public part is `drivers\Project Falcon.cer` |
 
@@ -42,8 +42,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File dev\build-driver.ps1 -Series
   device list (between `;; falcon` and `;; org`), removes **all** Apple `ExcludeID` lines (they would block the install),
   adds the `falcon_*` registry section (`AddReg` before `DelReg = ati2mtag_RemoveDeviceSettings`) and one
   `BD...` per-device key for each card at the end of its `<section>_SoftwareDeviceSettings`.
-- **navi_5600m** is shipped separately: the old 22.6.1 kernel (`.sys.xz`, version 30.0.21030.1003) with the **original**
-  AMD `amdgcf.dat` (that kernel does not verify it).
+- **navi_5600m** is shipped separately: same as navi (original kernel, patched `amdgcf.dat`) plus
+  `KMD_EnableDceVmSupport=1`; without it the current kernels give a white screen on the 5600M.
 - **polaris_vega**: AMD's inf has no Vega12 family (Radeon Pro Vega 16/20, `DEV_69AF`), so the eight `ati2mtag_Vega12*`
   sections are cloned from the Vega10 (`R7500`) ones and placed right before the Vega20 ones. Apple's Vega12 settings are
   AMD's Vega10 settings plus three firmware-loading keys (`DisableCailLoadUcode`, `EnableSecureMmFwLoading`,
@@ -82,9 +82,8 @@ dev\decode-pci-key.ps1 -Inf drivers\navi\u0206915.inf -FalconOnly
 
 ## `amdgcf.dat`
 
-Only the Navi package needs it (newer kernels verify it in `DISPATCHER::StartDevice`; on a mismatch the driver logs
-"AMDGCF verification failed" and the device does not start). The Polaris/Vega package has none; the 5600M uses AMD's
-original with the 22.6.1 kernel.
+Only the Navi and 5600M packages need it (newer kernels verify it in `DISPATCHER::StartDevice`; on a mismatch the driver
+logs "AMDGCF verification failed" and the device does not start). The Polaris/Vega package has none.
 
 Layout (little endian): `u32 count`, `u64 checksum` (stored **big endian**), then `count * 3` bytes: `u16 (device id + 3*index + 12)`,
 `u8 revision`. Entries must stay sorted by device id (the kernel stops at the first larger id).

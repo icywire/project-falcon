@@ -13,7 +13,7 @@
       4. Verify the catalog (signature + .inf / amdgcf.dat / amdkmdag.sys hashes).
       5. Copy results to drivers\<series> (replacing the previous version).
 
-    Requires: WDK + SDK (dev\install-sdk-wdk.cmd), dev\xz.exe, dev\Project Falcon.pfx.
+    Requires: WDK + SDK (dev\install-sdk-wdk.cmd), dev\Project Falcon.pfx.
 
 .PARAMETER Series
     Driver series: navi, navi_5600m or polaris_vega.
@@ -223,23 +223,19 @@ $SeriesConfig['navi'] = $NaviCommon.Clone()
 Set-SeriesDevices $SeriesConfig['navi'] @($NaviCommon.Devices | Where-Object { $_.H -notmatch 'DEV_7360&' })
 $SeriesConfig['navi'].Title = 'Radeon Pro RDNA1 (5000 series) and RDNA2 (6000 series)'
 $SeriesConfig['navi'].PatchAmdgcf = $true
-$SeriesConfig['navi'].Kernel = $null
-# navi_5600m: only the Radeon Pro 5600M. It needs the 22.6.1 kernel (older kernel, no amdgcf
-# check). The kernel is shipped (xz) in the output folder and is staged into the base folder
-# before the catalog is generated, because install-manually.cmd replaces amdkmdag.sys the same way.
-# DriverVer in the .inf gets the kernel's version.
+# navi_5600m: only the Radeon Pro 5600M. Original kernel and patched amdgcf.dat like navi, plus
+# KMD_EnableDceVmSupport: without it the current kernels give a white screen on this card.
 $SeriesConfig['navi_5600m'] = $NaviCommon.Clone()
 Set-SeriesDevices $SeriesConfig['navi_5600m'] @($NaviCommon.Devices | Where-Object { $_.H -match 'DEV_7360&' })
 $SeriesConfig['navi_5600m'].Title = 'Radeon Pro 5600M'
-$SeriesConfig['navi_5600m'].PatchAmdgcf = $false
-$SeriesConfig['navi_5600m'].Kernel = 'amdkmdag_30.0.21030.1003.sys.xz'
+$SeriesConfig['navi_5600m'].PatchAmdgcf = $true
+$SeriesConfig['navi_5600m'].RegLines = @($NaviCommon.RegLines) + @('HKR,,KMD_EnableDceVmSupport,%REG_DWORD%,1')
 # polaris_vega: Radeon Pro 400/500 series (Polaris), Vega and Vega II. Original kernel, no amdgcf.dat
 # in the AMD package for these GPUs.
 $SeriesConfig['polaris_vega'] = $PolarisVega.Clone()
 Set-SeriesDevices $SeriesConfig['polaris_vega'] @($PolarisVega.Devices)
 $SeriesConfig['polaris_vega'].Title = 'Radeon Pro Polaris (400/500 series) and Vega'
 $SeriesConfig['polaris_vega'].PatchAmdgcf = $false
-$SeriesConfig['polaris_vega'].Kernel = $null
 $Cfg = $SeriesConfig[$Series]
 
 
@@ -278,8 +274,6 @@ function Write-Meta([string]$Dir, [string]$BaseFolder) {
         "RelNotesUrl=$rel"
         "DownloadUrl=$dl"
         "AmdGcf=$(if ($Cfg.PatchAmdgcf) { 'amdgcf.dat' })"
-        "Kernel=$($Cfg.Kernel)"
-        "RegistryDriverVersion=$(if ($Cfg.Kernel) { $OriginalDriverVersion })"
     )
     [IO.File]::WriteAllText($path, (($lines -join "`r`n") + "`r`n"), (New-Object Text.UTF8Encoding $false))
     Ok "wrote $path"
@@ -324,7 +318,7 @@ function Add-Vega12([System.Collections.Generic.List[string]]$L) {
     $L.InsertRange($s20, [string[]](@('[ati2mtag_Vega12_SoftwareDeviceSettings]') + $sds + $fw + @('')))
 }
 
-function Convert-Inf([string]$Text, $Cfg, [string]$DriverVerVersion) {
+function Convert-Inf([string]$Text, $Cfg) {
     if ($Text -match ';;\s*falcon') { Fail 'the .inf already contains Falcon changes' }
     $L = New-Object 'System.Collections.Generic.List[string]'
     $L.AddRange([string[]]($Text -split "`r`n"))
@@ -372,16 +366,6 @@ function Convert-Inf([string]$Text, $Cfg, [string]$DriverVerVersion) {
     $blocks = @(foreach ($set in $sets) { @("[$($set.Name)]") + $set.Lines + @('') })
     $L.InsertRange($s, [string[]]$blocks)
     $report['registry lines'] = ($sets | ForEach-Object { $_.Lines.Count } | Measure-Object -Sum).Sum
-
-    # 6. DriverVer: keep the date, replace the version (series that ship a different kernel)
-    if ($DriverVerVersion) {
-        $idx = @(for ($i = 0; $i -lt $L.Count; $i++) { if ($L[$i] -match '^DriverVer\s*=') { $i } })
-        if ($idx.Count -ne 1) { Fail "expected exactly 1 DriverVer line, found $($idx.Count)" }
-        $new = $L[$idx[0]] -replace '^(DriverVer\s*=\s*[^,]+,\s*)\S+', ('${1}' + $DriverVerVersion)
-        if ($new -ceq $L[$idx[0]]) { Warn 'DriverVer already has that version' }
-        $L[$idx[0]] = $new
-        $report['DriverVer'] = $new
-    }
 
     return @{ Text = ($L -join "`r`n"); Report = $report }
 }
@@ -439,9 +423,8 @@ if (-not $OriginalInf) {
 $OriginalInf = (Resolve-Path -LiteralPath $OriginalInf).ProviderPath
 if (-not $InfName) { $InfName = [IO.Path]::GetFileNameWithoutExtension($OriginalInf) -replace '_original$', '' }
 
-$xz = Join-Path $DevDir 'xz.exe'
 $patchGcf = Join-Path $DevDir 'patch-amdgcf.ps1'
-foreach ($p in @($xz, $patchGcf)) { if (-not (Test-Path $p)) { Fail "missing $p" } }
+if (-not (Test-Path $patchGcf)) { Fail "missing $patchGcf" }
 
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $OutDir = (Resolve-Path -LiteralPath $OutDir).ProviderPath
@@ -457,30 +440,10 @@ New-Item -ItemType Directory -Force $Work, $G | Out-Null
 
 try {
     # =======================================================================
-    # 1. Kernel (series that ship their own amdkmdag.sys)
-    # =======================================================================
-    $kernelSys = $null; $kernelVersion = $null; $kernelXz = $null
-    if ($Cfg.Kernel) {
-        # The kernel is a permanent part of drivers\<series> (not generated, reused by every release).
-        $kernelXz = Join-Path $Root "drivers\$Series\$($Cfg.Kernel)"
-        if (-not (Test-Path $kernelXz)) { Fail "kernel not found: $kernelXz" }
-        Copy-Item $kernelXz (Join-Path $Work 'amdkmdag.sys.xz')
-        $r = Invoke-Native $xz @('-d', '-k', '-f', (Join-Path $Work 'amdkmdag.sys.xz'))
-        $kernelSys = Join-Path $Work 'amdkmdag.sys'
-        if ($r.Code -ne 0 -or -not (Test-Path $kernelSys)) { Fail "xz -d failed: $($r.Output -join ' ')" }
-        $vi = (Get-Item $kernelSys).VersionInfo
-        $kernelVersion = '{0}.{1}.{2}.{3}' -f $vi.FileMajorPart, $vi.FileMinorPart, $vi.FileBuildPart, $vi.FilePrivatePart
-        Ok "kernel: $($Cfg.Kernel) -> version $kernelVersion"
-        if ($Cfg.Kernel -notlike "*$kernelVersion*") { Warn "kernel file name does not contain its version ($kernelVersion)" }
-    }
-
-    # =======================================================================
-    # 2. Patch the .inf
+    # 1. Patch the .inf
     # =======================================================================
     $origText = $Latin1.GetString([IO.File]::ReadAllBytes($OriginalInf))
-    $origVer = [regex]::Match($origText, '(?m)^DriverVer\s*=\s*[^,]+,\s*(\S+)')
-    $OriginalDriverVersion = if ($origVer.Success) { $origVer.Groups[1].Value } else { $null }
-    $res = Convert-Inf $origText $Cfg $kernelVersion
+    $res = Convert-Inf $origText $Cfg
     $patchedBytes = $Latin1.GetBytes($res.Text)
     $relMatch = [regex]::Match($res.Text, 'ReleaseVersion\s*,\s*,\s*"([^"]+)"', 'IgnoreCase')
     if (-not $relMatch.Success) { Fail 'no ReleaseVersion line in the .inf' }
@@ -490,7 +453,6 @@ try {
     if ($CatName -ne "$InfName.cat") { Warn "CatalogFile in the .inf is '$CatName' but -InfName gives '$InfName.cat'" }
     Ok ("inf patched: " + (($res.Report.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ', '))
     Info "ReleaseVersion: $ReleaseVersion"
-    Info "Original driver version: $OriginalDriverVersion"
 
     if ($InfOnly) {
         $dst = Join-Path $OutDir "$InfName.inf"
@@ -500,7 +462,7 @@ try {
     }
 
     # =======================================================================
-    # 3. Base folder, tools
+    # 2. Base folder, tools
     # =======================================================================
     $base = @(Get-ChildItem $AmdDir -Directory | Where-Object { $_.Name -match '^B\d+$' -and (Test-Path (Join-Path $_.FullName 'amdkmdag.sys')) })
     if ($base.Count -ne 1) { Fail "expected exactly 1 base folder (B0xxxxx with amdkmdag.sys) in $AmdDir, found $($base.Count)" }
@@ -525,7 +487,7 @@ try {
     [IO.File]::WriteAllBytes($patchedInf, $patchedBytes)
 
     # =======================================================================
-    # 4. amdgcf.dat (only for series whose kernel verifies it)
+    # 3. amdgcf.dat (only for series whose kernel verifies it)
     # =======================================================================
     $patchedDat = Join-Path $Work 'amdgcf.dat'
     if ($Cfg.PatchAmdgcf) {
@@ -546,7 +508,7 @@ try {
     }
 
     # =======================================================================
-    # 5. Staging copy of the AMD package (AmdDir itself is never touched)
+    # 4. Staging copy of the AMD package (AmdDir itself is never touched)
     # =======================================================================
     Info "Staging in $Stage"
     # Only the .inf and the base folder are staged. Inf2Cat processes every .inf below the folder, and
@@ -554,11 +516,10 @@ try {
     # which made it report "Unable to create the catalog" (exit -1) although ours was created.
     Copy-Item $base[0].FullName (Join-Path $G $BaseName) -Recurse
     if ($Cfg.PatchAmdgcf) { Copy-Item $patchedDat (Join-Path $G "$BaseName\amdgcf.dat") -Force }
-    if ($kernelSys)       { Copy-Item $kernelSys  (Join-Path $G "$BaseName\amdkmdag.sys") -Force }
     Copy-Item $patchedInf (Join-Path $G "$InfName.inf") -Force
 
     # =======================================================================
-    # 6. Catalog
+    # 5. Catalog
     # =======================================================================
     Info 'Running Inf2Cat (takes a minute)...'
     $t0 = Get-Date
@@ -570,7 +531,7 @@ try {
     Ok ("catalog created: {0} ({1} bytes)" -f $CatName, (Get-Item $cat).Length)
 
     # =======================================================================
-    # 7. Sign + verify
+    # 6. Sign + verify
     # =======================================================================
     if ($NoSign) {
         Warn 'Skipping signing (-NoSign): catalog is unsigned and not verified'
@@ -606,7 +567,7 @@ try {
     }
 
     # =======================================================================
-    # 8. Output (replace the previous version)
+    # 7. Output (replace the previous version)
     # =======================================================================
     $keep = @("$InfName.inf", "$InfName.cat", "$InfName`_original.inf")
     if ($Cfg.PatchAmdgcf) { $keep += 'amdgcf.dat' }
@@ -617,7 +578,6 @@ try {
     [IO.File]::WriteAllBytes((Join-Path $OutDir "$InfName.inf"), $patchedBytes)
     Copy-Item $cat (Join-Path $OutDir "$InfName.cat") -Force
     if ($Cfg.PatchAmdgcf) { Copy-Item $patchedDat (Join-Path $OutDir 'amdgcf.dat') -Force }
-    if ($kernelXz -and -not (Test-Path (Join-Path $OutDir $Cfg.Kernel))) { Copy-Item $kernelXz (Join-Path $OutDir $Cfg.Kernel) }
     $origCopy = Join-Path $OutDir "$InfName`_original.inf"
     if (-not (Test-Path $origCopy)) { Copy-Item $OriginalInf $origCopy }
     Write-Meta $OutDir $BaseName

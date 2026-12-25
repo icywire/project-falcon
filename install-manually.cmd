@@ -19,7 +19,7 @@ if %errorlevel% neq 0 (
 :: Each series lives in its own folder under drivers\ and holds only the latest
 :: driver:
 ::   drivers\navi          .inf + .cat + patched amdgcf.dat
-::   drivers\navi_5600m    .inf + .cat + amdkmdag_30.0.21030.1003.sys.xz (22.6.1 kernel)
+::   drivers\navi_5600m    .inf + .cat + patched amdgcf.dat
 ::   drivers\polaris_vega  .inf + .cat
 :: The .inf/.cat base name and all other per-series data come from drivers\<series>\metadata.ini.
 :: ---------------------------------------------------------------------------
@@ -29,9 +29,7 @@ set "SRC="
 set "DST="
 set "BASEFOLDER="
 set "RELNOTES="
-set "KERNELFILE="
 set "DATFILE="
-set "KERNELVER="
 :: Optional argument: navi, navi_5600m or polaris_vega (skips the menu)
 if /i "%~1"=="navi" goto Select_Navi
 if /i "%~1"=="navi_5600m" goto Select_Navi5600M
@@ -65,7 +63,7 @@ goto LoadMeta
 set "SERIESDIR=polaris_vega"
 goto LoadMeta
 
-:: Per-series data (base folder, links, kernel, ...) comes from drivers\<series>\metadata.ini,
+:: Per-series data (base folder, links, ...) comes from drivers\<series>\metadata.ini,
 :: which dev\build-driver.ps1 generates together with the driver.
 :LoadMeta
 set "SRC=%~dp0drivers\%SERIESDIR%"
@@ -82,9 +80,6 @@ set "DST="
 for %%D in (Display Display2) do if not defined DST if exist "C:\AMD\AMD-Software-Installer\Packages\Drivers\%%D\WT6A_INF\%BASEFOLDER%" set "DST=C:\AMD\AMD-Software-Installer\Packages\Drivers\%%D\WT6A_INF"
 set "RELNOTES=%META_RelNotesUrl%"
 set "DATFILE=%META_AmdGcf%"
-set "KERNELFILE=%META_Kernel%"
-:: Driver version written to the registry after installation (only for packages with a replaced kernel)
-set "KERNELVER=%META_RegistryDriverVersion%"
 if not defined BASEFOLDER (
     echo  ERROR: metadata.ini is incomplete ^(BaseFolder^).
     goto :end
@@ -104,10 +99,6 @@ if not defined INFBASE (
 )
 if not exist "%SRC%\%INFBASE%.cat" (
     echo ERROR: Missing "%SRC%\%INFBASE%.cat".
-    goto :end
-)
-if defined KERNELFILE if not exist "%SRC%\%KERNELFILE%" (
-    echo ERROR: Missing "%SRC%\%KERNELFILE%".
     goto :end
 )
 if defined DATFILE if not exist "%SRC%\%DATFILE%" (
@@ -130,9 +121,6 @@ set "CERT=%~dp0drivers"
 echo [1/3] Copying driver files...
 more "%SRC%\%INFBASE%.inf" > "%DST%\%INFBASE%.inf" || goto :error
 copy /y "%SRC%\%INFBASE%.cat" "%DST%\" >nul || goto :error
-if defined KERNELFILE (
-    "%~dp0dev\xz.exe" -d -k -f "%SRC%\%KERNELFILE%" -c > "%DST%\%BASEFOLDER%\amdkmdag.sys" || goto :error
-)
 if defined DATFILE (
     copy /y "%SRC%\%DATFILE%" "%DST%\%BASEFOLDER%\amdgcf.dat" >nul || goto :error
 )
@@ -147,10 +135,6 @@ echo [3/3] Installing driver - this sometimes freezes, press Enter after a minut
 start /b /w pnputil /add-driver "%DST%\%INFBASE%.inf" /install
 echo       Done.
 
-if defined KERNELVER (
-    reg add "HKLM\SYSTEM\ControlSet001\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0000" /v DriverVersion /d "%KERNELVER%" /t REG_SZ /f >nul 2>&1
-    echo [+]   Set DriverVersion to %KERNELVER%
-)
 goto :end
 
 :error

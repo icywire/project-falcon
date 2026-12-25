@@ -13,7 +13,7 @@ Signature="$Windows NT$"
 Provider=%ATI%
 ClassGUID={4D36E968-E325-11CE-BFC1-08002BE10318}
 Class=Display
-DriverVer=12/10/2026, 30.0.21030.1003
+DriverVer=12/10/2026, 32.0.21045.35002
 ;;LayoutFile=layout.inf
 CatalogFile=u0206915.cat
 PnpLockDown = 1
@@ -8851,6 +8851,7 @@ HKR,,PP_Apple_Bootcamp_Enable,%REG_DWORD%,1
 HKR,,PP_EnableLoadFalconSmcFirmware,%REG_DWORD%,1
 HKR,,PP_Falcon_QuickTransition_Enable,%REG_DWORD%,1
 HKR,,PP_VariBrightFeatureEnable,%REG_DWORD%,0
+HKR,,KMD_EnableDceVmSupport,%REG_DWORD%,1
 
 [ati2mtag_RemoveDeviceSettings]
 HKR,,"Adaptive De-interlacing"

@@ -11,10 +11,8 @@ Want to learn more and stay in touch? [<img src="images/discord.png" width="24" 
 | GPU | Latest supported AMD driver |
 |---|---|
 | Radeon Pro RDNA1 (5000 series) and RDNA2 (6000 series) | [AMD 26.12.1](https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-12-1.html) |
-| Radeon Pro 5600M* | [AMD 26.12.1](https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-12-1.html) |
+| Radeon Pro 5600M | [AMD 26.12.1](https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-12-1.html) |
 | Radeon Pro Polaris (400/500 series) and Vega | [AMD 26.12.1 Polaris/Vega](https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-12-1-POLARIS-VEGA.html) |
-
-\* Radeon Pro 5600M uses the 22.6.1 kernel.
 
 Older driver versions are no longer shipped in this branch - they are available in the [`old_master`](https://github.com/icywire/project-falcon/tree/old_master) branch.
 
