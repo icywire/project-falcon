@@ -54,7 +54,7 @@ How the driver packages are built (patched `.inf`, `amdgcf.dat`, catalog signing
 
 #### Overclocking tools
 
-[MorePowerTool_1.3.19 (MPT)](tools/MorePowerTool_Setup-1.3.19.exe) - needed for overclocking/undervolting to change clocks/voltages/limits 
+[MorePowerTool_1.3.19 (MPT)](tools/MorePowerTool_Setup-1.3.19.exe) - needed for overclocking/undervolting to change clocks/voltages/limits  
 [restart64-gpu](tools/restart64-gpu.exe) - simple tool for hot-reloading AMD cards after using MPT or changing registry  
 
 ### Guides
@@ -65,3 +65,9 @@ How to unlock Wattman settings using RadeonID with old 22.40 kernel - https://ww
 ### Why "Falcon" ?
 This names comes from BIOS dump of Radeon Pro 5500M, and also exists in driver registry (`PP_EnableLoadFalconSmcFirmware` and `PP_Falcon_QuickTransition_Enable` keys).
 And it's cool, right? :sunglasses:
+
+## License
+
+The scripts and documentation in this repository are released under the [MIT License](LICENSE).
+
+This repository does not include the AMD driver package - you download it from AMD yourself, and it remains subject to the [AMD license](https://www.amd.com/en/legal/eula/amd-software-eula.html).
