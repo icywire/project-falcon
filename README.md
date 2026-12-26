@@ -44,9 +44,45 @@ Older driver versions are no longer shipped in this branch - they are available 
 
 See [OVERCLOCKING.md](OVERCLOCKING.md)
 
-## For developers
+## Information
+<details>
+  <summary><b>How does it work?</b></summary>
 
-How the driver packages are built (patched `.inf`, `amdgcf.dat`, catalog signing) is described in [dev/README.md](dev/README.md).
+  To install official AMD drivers on Macs, Falcon does two things:
+  * removes the lock that prevents installation on GPUs used in Macs (`.inf` and `amdgcf.dat`),
+  * adds registry keys that Macs need for better power and screen management (`.inf`).
+</details>
+
+<details>
+  <summary><b>Driver modifications</b></summary>
+
+  My goal is to provide drivers as close as possible to original AMD drivers. I'm not doing any modifications or optimisations, driver binaries remain untouched.
+</details>
+
+<details>
+  <summary><b>For developers</b></summary>
+
+  How the driver packages are built (patched `.inf`, `amdgcf.dat`, catalog signing) is described in [dev/README.md](dev/README.md).
+</details>
+
+<details>
+  <summary><b>Security</b></summary>
+
+  All scripts are open source, so anyone can see what is does. Driver binaries keep AMD's original signatures.
+</details>
+
+<details>
+  <summary><b>AI usage</b></summary>
+
+  First few public versions were made by hand fully (earlier I was building drivers for my own use).
+  But it was time-consuming. AI helped me to prepare scripts for building driver packages in automated way. #no_ai_slop
+</details>
+
+<details>
+  <summary><b>Why "Falcon" ?</b></summary>
+
+  I found this name in the BIOS of my Radeon Pro 5500M, and it's cool :sunglasses:
+</details>
 
 ## Other
 
@@ -70,10 +106,6 @@ How the driver packages are built (patched `.inf`, `amdgcf.dat`, catalog signing
 
 VRM cooling mod for Macbooks - https://www.reddit.com/r/macbookpro/comments/gs6bal/2019_mbp_16_vrm_cooling_mod  
 How to unlock Wattman settings using RadeonID with old 22.40 kernel - https://www.reddit.com/r/macgaming/comments/1c48skn/full_installation_guide_latest_2024_amd_2431
-
-### Why "Falcon" ?
-This names comes from BIOS dump of Radeon Pro 5500M, and also exists in driver registry (`PP_EnableLoadFalconSmcFirmware` and `PP_Falcon_QuickTransition_Enable` keys).
-And it's cool, right? :sunglasses:
 
 ## License
 
