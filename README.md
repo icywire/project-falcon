@@ -1,10 +1,19 @@
-![banner](https://github.com/icywire/project-falcon/blob/6919eb6aa78e0e8c7027f12dd9600b844e705038/images/banner.png?raw=true)
+<div align="center">
 
-## About
+<img src="images/logo.png" width="140" alt="Project Falcon">
 
-This project lets you install newer AMD GPU drivers on Macs with Navi, Polaris or Vega cards. Falcon only patches the official AMD driver (device list and a few registry settings) - the goal is to provide drivers as close as possible to the original ones.
+# Project Falcon
 
-Want to learn more and stay in touch? [<img src="images/discord.png" width="24" valign="middle"> Join our discord!](https://discord.gg/JrUCrVhFqz)
+**A tool for installing official AMD GPU drivers on Intel Macs running Windows.**
+
+It supports Navi/Polaris/Vega cards (Radeon 400/500 and 5000/6000 series),<br />
+and delivers drivers as close as possible to original AMD drivers.
+
+<img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4?style=for-the-badge&labelColor=2B2B2B&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTEgMy41bDkuNS0xLjN2OS4ySDF6TTExLjYgMmwxMS40LTEuNnYxMUgxMS42ek0xIDEyLjZoOS41djkuMkwxIDIwLjV6TTExLjYgMTIuNkgyM3YxMWwtMTEuNC0xLjZ6Ii8%2BPC9zdmc%2B">
+<img alt="License" src="https://img.shields.io/badge/license-MIT-2EA44F?style=for-the-badge&labelColor=2B2B2B">
+<a href="https://discord.gg/JrUCrVhFqz"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-5865F2?style=for-the-badge&logo=discord&logoColor=white&labelColor=2B2B2B"></a>
+
+</div>
 
 ## Drivers
 
